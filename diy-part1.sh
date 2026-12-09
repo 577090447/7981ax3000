@@ -13,6 +13,8 @@ rm -rf package/luci-app-vantage
 rm -rf package/luci-theme-footstrap
 rm -rf package/luci-theme-aurora
 rm -rf package/luci-theme-carbon
+rm -rf package/luci-theme-maofan
+rm -rf package/maofan
 
 # 添加 istore 软件源
 grep -q "src-git istore" feeds.conf.default || \
@@ -32,5 +34,12 @@ git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora package/luci-th
 git clone --depth=1 https://github.com/577090447/luci-theme-carbon.git package/luci-theme-carbon
 # --- luci-app-zwrt-turboacc (turboacc 加速插件) ---
 git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
+
+# --- luci-theme-maofan (guangyin53222 修改版，含 app/data/stun) ---
+git clone --depth=1 https://github.com/guangyin53222/luci-theme-maofan /tmp/op-maofan
+rm -rf /tmp/op-maofan/{.git,.github,docs,scripts,tests,LICENSE,NOTICE,README.md,install.sh}
+mkdir -p package/maofan
+cp -rf /tmp/op-maofan/packages/* package/maofan/
+rm -rf /tmp/op-maofan
 
 echo "diy-part1.sh done."

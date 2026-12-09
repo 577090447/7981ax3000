@@ -30,5 +30,7 @@ git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/l
 # git clone --depth=1 https://github.com/anothaDev/luci-theme-vantage package/luci-theme-vantage
 git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora package/luci-theme-aurora
 git clone --depth=1 https://github.com/577090447/luci-theme-carbon.git package/luci-theme-carbon
+# --- luci-app-zwrt-turboacc (turboacc 加速插件) ---
+git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
 
 echo "diy-part1.sh done."

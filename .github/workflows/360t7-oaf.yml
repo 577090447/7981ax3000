@@ -14,7 +14,7 @@ env:
   REPO_URL: https://github.com/577090447/immortalwrt-mt798x-rebase
   REPO_BRANCH: 25.12
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: 360t7.config r30b1.config
+  CONFIG_FILE: 360t7.config 
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy-part2.sh
   TZ: Asia/Shanghai

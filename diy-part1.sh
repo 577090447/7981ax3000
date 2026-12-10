@@ -44,7 +44,7 @@ git clone --depth=1 https://github.com/mrjoechen/luci-theme-carbon.git package/l
 git clone --depth=1 https://github.com/Arthur97172/luci-app-turboacc.git package/luci-app-turboacc
 
 # 方案B：ZWRT 增强版（ImmortalWrt / 深度折腾用户，取消下面注释，注释掉方案A）
-# git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
+git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
 git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
 # --- luci-theme-maofan ---
 git clone --depth=1 https://github.com/guangyin53222/luci-theme-maofan /tmp/op-maofan

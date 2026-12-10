@@ -34,7 +34,7 @@ git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora package/luci-th
 git clone --depth=1 https://github.com/577090447/luci-theme-carbon.git package/luci-theme-carbon
 # --- luci-app-zwrt-turboacc (turboacc 加速插件) ---
 git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
-
+git clone https://github.com/Arthur97172/luci-app-turboacc.git package/luci-app-turboacc
 # --- luci-theme-maofan (guangyin53222 修改版，含 app/data/stun) ---
 git clone --depth=1 https://github.com/guangyin53222/luci-theme-maofan /tmp/op-maofan
 rm -rf /tmp/op-maofan/{.git,.github,docs,scripts,tests,LICENSE,NOTICE,README.md,install.sh}

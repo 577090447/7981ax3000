@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 env:
-  REPO_URL: https://github.com/577090447/immortalwrt-mt798x-rebase
+  REPO_URL: https://github.com/chasey-dev/immortalwrt-mt798x-rebase
   REPO_BRANCH: 25.12
   FEEDS_CONF: feeds.conf.default
   CONFIG_FILE: 360t7.config 

@@ -41,6 +41,8 @@ git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc pack
 # ========== nft-fullcone 内核模块（全锥 NAT 核心！） ==========
 git clone --depth=1 https://github.com/fullcone-nat-nftables/nft-fullcone package/nft-fullcone
 
+git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
+
 # --- luci-theme-maofan ---
 git clone --depth=1 https://github.com/guangyin53222/luci-theme-maofan /tmp/op-maofan
 rm -rf /tmp/op-maofan/{.git,.github,docs,scripts,tests,LICENSE,NOTICE,README.md,install.sh}

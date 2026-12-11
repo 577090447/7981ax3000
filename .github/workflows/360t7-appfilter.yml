@@ -3,7 +3,7 @@
 # 单设备构建；官方底 + 定制层，真正关闭 MULTI_PROFILE 避免 weechat/prosody 递归依赖
 #
 
-name: 360t7-7981 Builder
+name: 360t7-appfilter Builder
 
 on:
   repository_dispatch:

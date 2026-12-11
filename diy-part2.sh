@@ -28,13 +28,7 @@ sed -i 's/^CONFIG_RUBY_ENABLE_YJIT=y/# CONFIG_RUBY_ENABLE_YJIT is not set/' .con
 # ===================== OpenClash 强制 binary core =====================
 sed -i 's/^CONFIG_OPENCLASH_CORE_TYPE=.*/CONFIG_OPENCLASH_CORE_TYPE="binary"/' .config
 
-# ===================== 确保 nft-fullcone 和 HNAT 不被 defconfig 冲掉 =====================
-if ! grep -q "CONFIG_PACKAGE_kmod-nft-fullcone=y" .config; then
-  printf '\nCONFIG_PACKAGE_kmod-nft-fullcone=y\n' >> .config
-fi
-if ! grep -q "CONFIG_PACKAGE_kmod-mediatek_hnat=y" .config; then
-  printf '\nCONFIG_PACKAGE_kmod-mediatek_hnat=y\n' >> .config
-fi
+
 
 # ===================== 清理 .config 末尾空行和空格（修复 missing separator） =====================
 sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' .config

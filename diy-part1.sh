@@ -17,13 +17,13 @@ rm -rf package/luci-theme-maofan
 rm -rf package/maofan
 rm -rf package/luci-app-turboacc
 rm -rf package/luci-app-zwrt-turboacc
-rm -rf package/luci-app-tcpdump
+rm -rf package/nft-fullcone
 
-# ========== 添加 istore 软件源 ==========
+# ========== 添加 istore 软件源（不重复追加） ==========
 grep -q "src-git istore" feeds.conf.default || \
 echo 'src-git istore https://github.com/linkease/istore;main' >> feeds.conf.default
 
-# ========== 先 update feeds ==========
+# ========== 更新 feeds ==========
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
@@ -32,24 +32,14 @@ git clone --depth=1 https://github.com/destan19/OpenAppFilter package/OpenAppFil
 git clone --depth=1 https://github.com/destan19/luci-app-harbor-file package/luci-app-harbor-file
 git clone --depth=1 https://github.com/laipeng668/luci-app-gecoosac package/luci-app-gecoosac
 
-# tcpdump 仅 23.05 以下用，24.10+ 建议注释掉
-# git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
-
-# 主题
-git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora package/luci-theme-aurora
+# 主题（二选一或都选，aurora 需要 Node.js 预构建，不建议直接 clone）
 git clone --depth=1 https://github.com/mrjoechen/luci-theme-carbon.git package/luci-theme-carbon
 
-# --- TurboACC：二选一 ---
-# 方案A：原版（推荐大多数用户）
-# git clone --depth=1 https://github.com/Arthur97172/luci-app-turboacc.git package/luci-app-turboacc
-
-# ========== TurboACC（选方案B zwrt版） ==========
+# --- TurboACC：只选方案B zwrt版 ---
 git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
 
 # ========== nft-fullcone 内核模块（全锥 NAT 核心！） ==========
 git clone --depth=1 https://github.com/fullcone-nat-nftables/nft-fullcone package/nft-fullcone
-
-git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
 
 # --- luci-theme-maofan ---
 git clone --depth=1 https://github.com/guangyin53222/luci-theme-maofan /tmp/op-maofan
@@ -58,7 +48,7 @@ mkdir -p package/maofan
 cp -rf /tmp/op-maofan/packages/* package/maofan/
 rm -rf /tmp/op-maofan
 
-# ========== 最后再 install 一次 ==========
-./scripts/feeds install -a
+# ========== 生成配置（让构建系统扫描所有 package/ 下的包） ==========
+make defconfig
 
 echo "diy-part1.sh done."

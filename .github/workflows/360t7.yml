@@ -4,7 +4,7 @@
 # 已修复：第 10 步 status 写进 $GITHUB_OUTPUT，使第 11/12 步不再被跳过
 #
 
-name: 360t7-r30b1 Builder
+name: 360t7 Builder
 
 on:
   repository_dispatch:

@@ -28,16 +28,14 @@ sed -i 's/^CONFIG_RUBY_ENABLE_YJIT=y/# CONFIG_RUBY_ENABLE_YJIT is not set/' .con
 # ===================== OpenClash 强制 binary core =====================
 sed -i 's/^CONFIG_OPENCLASH_CORE_TYPE=.*/CONFIG_OPENCLASH_CORE_TYPE="binary"/' .config
 
-
-
-# ===================== 清理 .config 末尾空行和空格（修复 missing separator） =====================
+# ===================== 清理 .config 末尾空行和空格 =====================
 sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' .config
 sed -i 's/[ \t]*$//' .config
 
 # ===================== 清理 Rust 残留缓存 =====================
 rm -rf dl/rustc-* dl/cargo-* 2>/dev/null || true
 
-# ===================== 清除同名 defconfig，避免干扰 =====================
+# ===================== 清除同名 defconfig =====================
 rm -rf defconfig
 
 echo "diy-part2.sh done."

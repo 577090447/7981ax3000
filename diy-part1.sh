@@ -30,23 +30,11 @@ echo 'src-git istore https://github.com/linkease/istore;main' >> feeds.conf.defa
 ./scripts/feeds install -a
 
 # ========== 克隆第三方插件 ==========
-git clone --depth=1 https://github.com/destan19/OpenAppFilter package/OpenAppFilter
-git clone --depth=1 https://github.com/destan19/luci-app-harbor-file package/luci-app-harbor-file
-git clone --depth=1 https://github.com/laipeng668/luci-app-gecoosac package/luci-app-gecoosac
 git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
 
-# ========== 主题 ==========
-git clone --depth=1 https://github.com/mrjoechen/luci-theme-carbon.git package/luci-theme-carbon
-
-# ========== TurboACC：zwrt版 ==========
-git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
-
-# ========== luci-theme-maofan ==========
-git clone --depth=1 https://github.com/guangyin53222/luci-theme-maofan /tmp/op-maofan
-rm -rf /tmp/op-maofan/{.git,.github,docs,scripts,tests,LICENSE,NOTICE,README.md,install.sh}
-mkdir -p package/maofan
-cp -rf /tmp/op-maofan/packages/* package/maofan/
-rm -rf /tmp/op-maofan
+# ========== 从自己的 VIKpackages 仓库拉取所有插件 ==========
+rm -rf package/custom
+git clone --depth=1 https://github.com/577090447/VIKpackages.git package/custom
 
 
 

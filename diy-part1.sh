@@ -14,7 +14,10 @@ cp -r /tmp/luci-theme-maofan/packages/* package/maofan/
 
 # ========== 清理临时目录 ==========
 rm -rf /tmp/luci-theme-maofan
-
+# ========== 加 tcpdump（带中文翻译） ==========
+rm -rf package/luci-app-tcpdump
+git clone https://github.com/577090447/luci-app-tcpdump.git package/luci-app-tcpdump
+sed -i '/LUCI_PKGARCH/a LUCI_PO:=tcpdump' package/luci-app-tcpdump/Makefile
 # ========== 加 istore ==========
 grep -q "src-git istore" feeds.conf.default || \
     echo 'src-git istore https://github.com/linkease/istore;main' >> feeds.conf.default

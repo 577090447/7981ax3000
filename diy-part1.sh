@@ -7,7 +7,7 @@ rm -rf package/maofan
 mkdir -p package/maofan
 
 # ========== 克隆仓库到临时目录 ==========
-git clone --depth 1 https://github.com/guangyin53222/luci-theme-maofan.git
+git clone --depth 1 https://github.com/guangyin53222/luci-theme-maofan.git /tmp/luci-theme-maofan
 
 # ========== 只把 packages/ 下的四个包复制进 package/maofan/ ==========
 cp -r /tmp/luci-theme-maofan/packages/* package/maofan/
@@ -15,14 +15,15 @@ cp -r /tmp/luci-theme-maofan/packages/* package/maofan/
 # ========== 清理临时目录 ==========
 rm -rf /tmp/luci-theme-maofan
 
-# ========== （可选）加 istore ==========
+# ========== 加 istore ==========
 grep -q "src-git istore" feeds.conf.default || \
     echo 'src-git istore https://github.com/linkease/istore;main' >> feeds.conf.default
 
+# ========== 加 VIKpackages ==========
 grep -q "src-git VIKpackages" feeds.conf.default || \
-echo 'src-git VIKpackages https://github.com/577090447/VIKpackages.git;main' >> feeds.conf.default
+    echo 'src-git VIKpackages https://github.com/577090447/VIKpackages.git;main' >> feeds.conf.default
 
-# ========== 更新 feeds（不需要 VIKpackages） ==========
+# ========== 更新 feeds ==========
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 

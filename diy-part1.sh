@@ -15,11 +15,6 @@ rm -rf package/luci-theme-aurora
 rm -rf package/luci-theme-carbon
 rm -rf package/luci-theme-maofan
 rm -rf package/maofan
-rm -rf package/luci-app-turboacc
-rm -rf package/luci-app-zwrt-turboacc
-rm -rf package/nft-fullcone
-rm -rf package/fullconenat-sonic 2>/dev/null
-rm -rf package/luci-app-fullconenat-sonic 2>/dev/null
 
 # ========== 添加 istore 软件源 ==========
 grep -q "src-git istore" feeds.conf.default || \
@@ -29,8 +24,6 @@ echo 'src-git istore https://github.com/linkease/istore;main' >> feeds.conf.defa
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
-# ========== 克隆第三方插件 ==========
-git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
 
 # ========== 从自己的 VIKpackages 仓库拉取所有插件 ==========
 rm -rf package/custom

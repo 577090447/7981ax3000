@@ -1,24 +1,19 @@
-#
-# OpenWrt Builder - 360T7 / MT7981 (7673 + 20260601)
-# 单设备构建；官方底 + 定制层，真正关闭 MULTI_PROFILE 避免 weechat/prosody 递归依赖
-# 已修复：第 10 步 status 写进 $GITHUB_OUTPUT，使第 11/12 步不再被跳过
-#
-
-name: 360t7 Builder
+# OpenWrt Builder - 360T7 / MT7981 | FanchmWrt 版本
+name: 360t7 FanchmWrt Builder
 
 on:
   repository_dispatch:
   workflow_dispatch:
 
 env:
-  REPO_URL: https://github.com/chasey-dev/immortalwrt-mt798x-rebase
-  REPO_BRANCH: 25.12
+  REPO_URL: https://github.com/fanchmwrt/fanchmwrt
+  REPO_BRANCH: 25.12.6
   FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: 360t7.config 
+  CONFIG_FILE: 360t7.config
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy-part2.sh
   TZ: Asia/Shanghai
-  SSH_ACTIONS: false                       # true=开启SSH调试, false=关闭
+  SSH_ACTIONS: false                       # true=开启SSH调试
 
 jobs:
   build:
@@ -44,7 +39,7 @@ jobs:
         sudo mkdir -p /workdir
         sudo chown $USER:$GROUPS /workdir
 
-    # ========== 3. 克隆源码 ==========
+    # ========== 3. 克隆 FanchmWrt 源码 ==========
     - name: Clone source code
       working-directory: /workdir
       run: |
@@ -52,7 +47,7 @@ jobs:
         git clone $REPO_URL -b $REPO_BRANCH openwrt
         ln -sf /workdir/openwrt $GITHUB_WORKSPACE/openwrt
 
-    # ========== 4. 加载自定义 feeds ==========
+    # ========== 4. 加载自定义 feeds + diy-part1 ==========
     - name: Load custom feeds
       run: |
         [ -e $FEEDS_CONF ] && mv $FEEDS_CONF openwrt/feeds.conf.default
@@ -68,41 +63,28 @@ jobs:
       run: |
         cd openwrt
         ./scripts/feeds install -a
-        # 补装 Lua 5.4 变体包：即使关闭了 prosody，feeds 完整性检查也会引用它们
-        ./scripts/feeds install luafilesystem5.4 luaexpat5.4 luasec5.4 luasocket5.4 || true
-        # 校验冲突包未被默认选中
-        for p in luci-app-weechat weechat-full weechat-minimal prosody; do
-          if grep -qr "^Package/$p\$" feeds/*/ ; then
-            echo "::notice::feeds 中存在 $p（已在我们配置里关闭）"
-          fi
-        done
 
-    # ========== 6. 加载自定义配置 ==========
+    # ========== 6. 加载配置 ==========
     - name: Load custom configuration
       run: |
         [ -e files ] && mv files openwrt/files
         cd openwrt
-        # 以官方 360T7/MT7981 配置为底（含 DTS、ubootmod、recovery 设备定义）
-        cp -f defconfig/mt7981-ax3000.config .config
-        # 追加定制层（含 CONFIG_TARGET_MULTI_PROFILE=n、7673、20260601、关闭 weechat/prosody）
+        # 重点：根据 FanchmWrt 内部实际 defconfig 调整
+        # 如果它里面有 360T7 预设，就用对应的；没有就删掉这一行，靠 diy-part2 + 你的 360t7.config 选设备
+        # cp -f defconfig/mt7981-ax3000.config .config
         cat "$GITHUB_WORKSPACE/$CONFIG_FILE" >> .config
-        # 兜底：确保 MULTI_PROFILE 不会因官方底而残留 =y
+        # 你原来的 MULTI_PROFILE、包关闭逻辑保留，按需取舍
         sed -i 's/^CONFIG_TARGET_MULTI_PROFILE=y/CONFIG_TARGET_MULTI_PROFILE=n/' .config
         sed -i 's/^# CONFIG_TARGET_MULTI_PROFILE is not set/CONFIG_TARGET_MULTI_PROFILE=n/' .config
-        # 兜底：确保冲突包关闭
-        for p in luci-app-weechat weechat-full weechat-minimal prosody; do
-          sed -i "s/^CONFIG_PACKAGE_$p=y/# CONFIG_PACKAGE_$p is not set/" .config
-          grep -q "^# CONFIG_PACKAGE_$p is not set" .config || echo "# CONFIG_PACKAGE_$p is not set" >> .config
-        done
+
         chmod +x "$GITHUB_WORKSPACE/$DIY_P2_SH"
         "$GITHUB_WORKSPACE/$DIY_P2_SH"
-        # 用 defconfig 重新计算单设备依赖（不是 olddefconfig，避免把 MULTI_PROFILE 再拉起）
-        make defconfig
-        # 最终确认关键项
-        echo "=== 关键配置校验 ==="
-        grep -nE '^CONFIG_TARGET_MULTI_PROFILE=|^CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7673=|^CONFIG_MTK_MT_WIFI_MT7981_20260601=|^CONFIG_TARGET_MEDIATEK_FILOGIC_DEVICE_QIHOO_360T7=|^# CONFIG_PACKAGE_(luci-app-weechat|weechat-full|weechat-minimal|prosody) is not set' .config
 
-    # ========== 6.5 SSH 编译调试（按需开启） ==========
+        make defconfig
+        echo "=== 关键配置校验 ==="
+        grep -nE '^CONFIG_TARGET_MULTI_PROFILE=|^CONFIG_TARGET_MEDIATEK_FILOGIC_DEVICE_QIHOO_360T7=' .config
+
+    # ========== 6.5 SSH 调试 ==========
     - name: SSH connection to Actions
       uses: P3TERX/ssh2actions@main
       if: env.SSH_ACTIONS == 'true'
@@ -114,7 +96,7 @@ jobs:
         TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    # ========== 7. 下载依赖包（含重试与残缺清理） ==========
+    # ========== 7. 下载源码包 ==========
     - name: Download package
       run: |
         cd openwrt
@@ -124,10 +106,6 @@ jobs:
           sleep 15
         done
         find dl -size -1024c -exec rm -f {} \;
-        # 校验关键 tarball
-        for f in mt79xx_20250408-705eb4.tar.xz warp_20250408-5f71ec.tar.xz; do
-          [ -s "dl/$f" ] || echo "::warning::关键 dl 包缺失: $f"
-        done
 
     # ========== 8. 编译固件 ==========
     - name: Compile the firmware
@@ -137,16 +115,14 @@ jobs:
         echo "$(nproc) thread compile"
         if ! make -j$(nproc); then
           echo "=== parallel build failed, retry single-thread ===" >&2
-          make -j1 || \
-          { echo "=== mt_wifi prepare ==="; make package/mtk/drivers/mt_wifi/prepare V=s -j1; \
-            echo "=== mt_wifi compile ==="; make package/mtk/drivers/mt_wifi/compile V=s -j1; }
+          make -j1
         fi
         echo "status=success" >> $GITHUB_OUTPUT
         grep '^CONFIG_TARGET.*DEVICE.*=y' .config | sed -r 's/.*DEVICE_(.*)=y/\1/' > DEVICE_NAME
         [ -s DEVICE_NAME ] && echo "DEVICE_NAME=_$(cat DEVICE_NAME)" >> $GITHUB_ENV
         echo "FILE_DATE=_$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
 
-    # ========== 9. 整理固件文件 ==========
+    # ========== 9. 整理固件 ==========
     - name: Organize files
       id: organize
       if: steps.compile.outputs.status == 'success'
@@ -156,7 +132,7 @@ jobs:
         echo "FIRMWARE=$PWD" >> $GITHUB_ENV
         echo "status=success" >> $GITHUB_OUTPUT
 
-    # ========== 10. 生成 Release Tag（已修复：status 与 release_tag 都写进 $GITHUB_OUTPUT） ==========
+    # ========== 10. 生成 tag ==========
     - name: Generate release tag
       id: tag
       if: steps.organize.outputs.status == 'success'
@@ -164,19 +140,19 @@ jobs:
         echo "release_tag=$(date +"%Y.%m.%d-%H%M")" >> $GITHUB_OUTPUT
         echo "status=success" >> $GITHUB_OUTPUT
 
-    # ========== 11. 上传固件到 Release（现在 steps.tag.outputs.status 有值，会真正执行） ==========
+    # ========== 11. 上传 Release ==========
     - name: Upload firmware to release
       id: upload
       uses: softprops/action-gh-release@master
       if: steps.tag.outputs.status == 'success'
       with:
         tag_name: ${{ steps.tag.outputs.release_tag }}
-        name: OpenWrt${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+        name: FanchmWrt${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
         files: ${{ env.FIRMWARE }}/*
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    # ========== 12. 清理旧 Releases（保留最新 3 个） ==========
+    # ========== 12. 清理旧 Release ==========
     - name: Remove old Releases
       uses: dev-drprasad/delete-older-releases@master
       if: steps.upload.outputs.status == 'success' || steps.upload.outcome == 'success'

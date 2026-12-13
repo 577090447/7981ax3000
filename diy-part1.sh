@@ -1,37 +1,34 @@
 #!/bin/bash
 set -e
 
-# ========== 清理旧目录 ==========
+# ========== maofan ==========
 rm -rf package/maofan
 mkdir -p package/maofan
-
-# ========== 克隆 maofan 主题仓库到临时目录 ==========
 git clone --depth 1 https://github.com/guangyin53222/luci-theme-maofan.git /tmp/luci-theme-maofan
-
-# ========== 只把 packages/ 下的四个包复制进 package/maofan/ ==========
-cp -r /tmp/luci-theme-maofan/packages/* package/maofan/
-
-# ========== 清理临时目录 ==========
+if [ -d "/tmp/luci-theme-maofan/packages" ]; then
+    cp -r /tmp/luci-theme-maofan/packages/* package/maofan/
+fi
 rm -rf /tmp/luci-theme-maofan
 
-# ========== 加 tcpdump（带中文翻译） ==========
+# ========== luci-app-tcpdump ==========
 rm -rf package/luci-app-tcpdump
-git clone https://github.com/577090447/luci-app-tcpdump.git package/luci-app-tcpdump
-sed -i '/LUCI_PKGARCH/a LUCI_PO:=tcpdump' package/luci-app-tcpdump/Makefile
+git clone --depth 1 https://github.com/577090447/luci-app-tcpdump.git package/luci-app-tcpdump
+if [ -f package/luci-app-tcpdump/Makefile ]; then
+    sed -i '/LUCI_PKGARCH/a LUCI_PO:=tcpdump' package/luci-app-tcpdump/Makefile
+fi
 
-# ========== 加 istore ==========
-grep -q "src-git istore" feeds.conf.default || \
-    echo 'src-git istore https://github.com/linkease/istore;main' >> feeds.conf.default
+# ========== 新增 fanchmwrt-packages feed ==========
+add_feed() {
+    local line="$1"
+    grep -xFq "$line" feeds.conf.default || echo "$line" >> feeds.conf.default
+}
+add_feed "src-git istore https://github.com/linkease/istore;main"
+add_feed "src-git VIKpackages https://github.com/577090447/VIKpackages.git;main"
+add_feed "src-git fanchmwrt_pkgs https://github.com/fanchmwrt/fanchmwrt-packages.git"
 
-# ========== 加 VIKpackages ==========
-grep -q "src-git VIKpackages" feeds.conf.default || \
-    echo 'src-git VIKpackages https://github.com/577090447/VIKpackages.git;main' >> feeds.conf.default
-
-# ========== 更新 feeds ==========
+# ========== feeds ==========
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
-# ========== 生成配置 ==========
 make defconfig
-
 echo "diy-part1.sh done."
